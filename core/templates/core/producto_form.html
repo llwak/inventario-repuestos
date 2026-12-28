@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ titulo }} - Almacén de Repuestos</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #111827;
+            color: white;
+            padding: 20px;
+            box-sizing: border-box;
+            flex-shrink: 0;
+        }
+
+        .sidebar h2 {
+            margin-top: 0;
+            margin-bottom: 24px;
+            font-size: 22px;
+            color: #ffffff;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #d1d5db;
+            text-decoration: none;
+            padding: 12px 10px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-size: 15px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #1f2937;
+            color: #ffffff;
+        }
+
+        .content {
+            flex: 1;
+            padding: 30px;
+            box-sizing: border-box;
+            min-width: 0;
+        }
+
+        .header,
+        .section {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 7px;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .form-control {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .checkbox {
+            width: 18px;
+            height: 18px;
+        }
+
+        .errorlist {
+            color: #991b1b;
+            background: #fee2e2;
+            padding: 10px;
+            border-radius: 8px;
+            list-style: none;
+            margin-top: 8px;
+            font-size: 13px;
+        }
+
+        .actions {
+            margin-top: 24px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #111827;
+            color: white;
+            text-decoration: none;
+            padding: 11px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn.secondary {
+            background: #374151;
+        }
+
+        .hint {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 6px;
+        }
+
+        @media (max-width: 900px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="layout">
+    <aside class="sidebar">
+        <h2>Repuestos</h2>
+
+        <a href="{% url 'core:dashboard' %}">Dashboard</a>
+        <a href="{% url 'core:productos_lista' %}" class="active">Productos</a>
+        <a href="{% url 'core:ventas_lista' %}">Ventas</a>
+        <a href="{% url 'core:clientes_lista' %}">Clientes</a>
+    </aside>
+
+    <main class="content">
+        <div class="header">
+            <h1>{{ titulo }}</h1>
+        </div>
+
+        <div class="section">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    {{ form.non_field_errors }}
+                {% endif %}
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="{{ form.codigo_barras.id_for_label }}">Código de barras</label>
+                        {{ form.codigo_barras }}
+                        {{ form.codigo_barras.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.nombre.id_for_label }}">Nombre</label>
+                        {{ form.nombre }}
+                        {{ form.nombre.errors }}
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="{{ form.descripcion.id_for_label }}">Descripción</label>
+                        {{ form.descripcion }}
+                        {{ form.descripcion.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.categoria.id_for_label }}">Categoría</label>
+                        {{ form.categoria }}
+                        {{ form.categoria.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.marca.id_for_label }}">Marca</label>
+                        {{ form.marca }}
+                        {{ form.marca.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.modelo.id_for_label }}">Modelo</label>
+                        {{ form.modelo }}
+                        {{ form.modelo.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.anio.id_for_label }}">Año</label>
+                        {{ form.anio }}
+                        {{ form.anio.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.referencia.id_for_label }}">Referencia</label>
+                        {{ form.referencia }}
+                        {{ form.referencia.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.ubicacion.id_for_label }}">Ubicación / estante</label>
+                        {{ form.ubicacion }}
+                        {{ form.ubicacion.errors }}
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="{{ form.compatibilidad.id_for_label }}">Compatibilidad</label>
+                        {{ form.compatibilidad }}
+                        {{ form.compatibilidad.errors }}
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="{{ form.foto.id_for_label }}">Foto del producto o ubicación</label>
+                        {{ form.foto }}
+                        {{ form.foto.errors }}
+                        <div class="hint">
+                            Opcional. Puedes subir una foto del repuesto o del estante donde queda guardado.
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.stock_actual.id_for_label }}">Stock actual</label>
+                        {{ form.stock_actual }}
+                        {{ form.stock_actual.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.stock_minimo.id_for_label }}">Stock mínimo</label>
+                        {{ form.stock_minimo }}
+                        {{ form.stock_minimo.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.precio_compra.id_for_label }}">Precio compra</label>
+                        {{ form.precio_compra }}
+                        {{ form.precio_compra.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.precio_venta.id_for_label }}">Precio venta</label>
+                        {{ form.precio_venta }}
+                        {{ form.precio_venta.errors }}
+                    </div>
+
+                    <div class="form-group full">
+                        <label>Estado</label>
+                        <div class="checkbox-row">
+                            {{ form.activo }}
+                            <span>Producto activo</span>
+                        </div>
+                        {{ form.activo.errors }}
+                    </div>
+
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn">{{ boton }}</button>
+                    <a href="{% url 'core:productos_lista' %}" class="btn secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+
+</body>
+</html>
