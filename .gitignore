@@ -1,0 +1,23 @@
+# Entornos y configuración local
+.venv/
+venv/
+env/
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.sqlite3*
+*.db
+*.sql
+*.log
+media/
+staticfiles/
+__pycache__/
+*.py[cod]
+.coverage
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
