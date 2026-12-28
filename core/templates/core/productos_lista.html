@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Productos - Almacén de Repuestos</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #111827;
+            color: white;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .sidebar h2 {
+            margin-top: 0;
+            margin-bottom: 24px;
+            font-size: 22px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #d1d5db;
+            text-decoration: none;
+            padding: 12px 10px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-size: 15px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #1f2937;
+            color: #ffffff;
+        }
+
+        .content {
+            flex: 1;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        .header,
+        .section {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .header p {
+            color: #666;
+            margin-bottom: 0;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #111827;
+            color: white;
+            text-decoration: none;
+            padding: 11px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn.secondary {
+            background: #374151;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-box input {
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            width: 280px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f9fafb;
+            color: #374151;
+        }
+
+        .badge {
+            padding: 5px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .ok {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .muted {
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+
+<div class="layout">
+    <aside class="sidebar">
+        <h2>Repuestos</h2>
+
+        <a href="{% url 'core:dashboard' %}">Dashboard</a>
+        <a href="{% url 'core:productos_lista' %}" class="active">Productos</a>
+    </aside>
+
+    <main class="content">
+        <div class="header">
+            <h1>Productos</h1>
+            <p>Gestión de repuestos registrados en el almacén.</p>
+        </div>
+
+        <div class="section">
+            <div class="actions">
+                <div>
+                    <a href="{% url 'core:producto_crear' %}" class="btn">Crear producto</a>
+                    <a href="{% url 'core:categoria_crear' %}" class="btn secondary">Crear categoría</a>
+                </div>
+
+                <form method="get" class="search-box">
+                    <input type="text" name="q" value="{{ busqueda }}" placeholder="Buscar producto, código, marca o referencia">
+                    <button type="submit" class="btn secondary">Buscar</button>
+                </form>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Foto</th>
+                        <th>Código</th>
+                        <th>Producto</th>
+                        <th>Categoría</th>
+                        <th>Marca</th>
+                        <th>Modelo</th>
+                        <th>Año</th>
+                        <th>Referencia</th>
+                        <th>Stock</th>
+                        <th>Precio venta</th>
+                        <th>Estado</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for producto in productos %}
+                        <tr>
+                            <td>
+                                {% if producto.foto %}
+                                    <img src="{{ producto.foto.url }}" alt="{{ producto.nombre }}" style="width: 55px; height: 55px; object-fit: cover; border-radius: 8px;">
+                                {% else %}
+                                    <span class="muted">Sin foto</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ producto.codigo }}</td>
+                            <td>
+                                <strong>{{ producto.nombre }}</strong><br>
+                                <span class="muted">{{ producto.ubicacion|default:"Sin ubicación" }}</span>
+                            </td>
+                            <td>{{ producto.categoria|default:"Sin categoría" }}</td>
+                            <td>{{ producto.marca|default:"-" }}</td>
+                            <td>{{ producto.modelo|default:"-" }}</td>
+                            <td>{{ producto.anio|default:"-" }}</td>
+                            <td>{{ producto.referencia|default:"-" }}</td>
+                            <td>
+                                {% if producto.bajo_stock %}
+                                    <span class="badge danger">{{ producto.stock_actual }}</span>
+                                {% else %}
+                                    <span class="badge ok">{{ producto.stock_actual }}</span>
+                                {% endif %}
+                            </td>
+                            <td>${{ producto.precio_venta|floatformat:0 }}</td>
+                            <td>
+                                {% if producto.activo %}
+                                    <span class="badge ok">Activo</span>
+                                {% else %}
+                                    <span class="badge danger">Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'core:producto_editar' producto.id %}" class="btn secondary">Editar</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="12">No hay productos registrados todavía.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+</body>
+</html>
